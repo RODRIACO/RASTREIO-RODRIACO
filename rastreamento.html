@@ -294,7 +294,7 @@ function listaDeAnexos(p){
   return bruto.map(a => {
     const url = tem(a.arquivo) ? URL_NF + a.arquivo.split('/').map(encodeURIComponent).join('/')
               : (tem(a.link) && /^https:\/\//i.test(a.link.trim()) ? a.link.trim() : '');
-    return url ? {nome: a.nome, url} : null;
+    return url ? {nome: a.nome, url: url, tipo: a.tipo || ''} : null;
   }).filter(Boolean);
 }
 
@@ -437,12 +437,13 @@ function cartao(label, valor, opts){
   card.appendChild(el('div', 'ic-label', label));
   const val = el('div', 'ic-value' + (opts.accent ? ' orange' : ''), valor);
   if (opts.links && opts.links.length) {
-    // Um botão por anexo, com o nome que o operador digitou (NF39027,
-    // CRM39027). O valor do cartão só aparece se tiver texto.
+    // Um botão por documento, com o nome do arquivo que foi anexado
+    // (NF39027, CRM39027). O formulário é foto, e o ícone diz isso antes
+    // de o cliente clicar. O valor do cartão só aparece se tiver texto.
     const wrap = el('div', 'nf-wrap');
     if (tem(valor)) wrap.appendChild(val);
     opts.links.forEach(x => {
-      const a = el('a', 'btn-nf', '📄 ' + x.nome);
+      const a = el('a', 'btn-nf', (x.tipo === 'FORMULARIO' ? '🖼️ ' : '📄 ') + x.nome);
       a.href = x.url; a.target = '_blank'; a.rel = 'noopener';
       wrap.appendChild(a);
     });
